@@ -468,6 +468,12 @@ class Console:
         raise DeviceError("could not reach an enable (#) prompt")
 
 
+def becomes_vtp_primary(lines):
+    text = "\n".join(line.strip() for line in lines)
+    return all(re.search(pattern, text, re.MULTILINE)
+               for pattern in (r"^vtp version 3$", r"^vtp mode server$", r"^vlan \d+$"))
+
+
 def push(console, device):
     ui = console.ui
     lines, notes = config_lines(device.path)
@@ -511,6 +517,9 @@ def push(console, device):
         if prompt and not prompt.group(2):
             send("configure terminal", "setting up")
     send("end", "finishing")
+    if becomes_vtp_primary(lines):
+        ui.say("This config defines VLANs on a VTP version 3 server, so making it the VTP primary.")
+        send("vtp primary vlan", "making it the VTP primary")
 
     if ui.ask_yes(f"Save to startup-config on {device.name} (write memory)?"):
         send("write memory", "saving")
