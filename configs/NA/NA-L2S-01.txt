@@ -139,11 +139,13 @@ interface FastEthernet0/22
  no shutdown
 !
 interface FastEthernet0/23
- switchport access vlan 999
+ switchport access vlan 10
+ switchport mode access
  no shutdown
 !
 interface FastEthernet0/24
- switchport access vlan 999
+ switchport access vlan 10
+ switchport mode access
  no shutdown
 !
 interface GigabitEthernet0/1

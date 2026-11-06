@@ -33,7 +33,6 @@ call-home
   active
   destination transport-method http
   no destination transport-method email
-vtp primary vlan
 ip routing
 !
 !
@@ -166,6 +165,9 @@ policy-map system-cpp-policy
 vlan 10
  name MGMT
 !
+vlan 15
+ name Wireless
+!
 vlan 20
  name EXEC
 !
@@ -184,6 +186,9 @@ vlan 60
 vlan 70
  name GUESTS
 !
+vlan 80
+ name Servers
+!
 vlan 999
  name JUNK
 !
@@ -191,6 +196,7 @@ vtp domain sec2.local
 vtp version 3
 vtp mode server
 vtp password enterprise
+vtp primary vlan
 !
 interface GigabitEthernet0/0
  vrf forwarding Mgmt-vrf
@@ -250,8 +256,8 @@ interface GigabitEthernet1/0/12
  shutdown
 !
 interface GigabitEthernet1/0/13
- switchport access vlan 999
- shutdown
+ switchport access vlan 60
+ no shutdown
 !
 interface GigabitEthernet1/0/14
  switchport access vlan 999
@@ -359,6 +365,8 @@ interface Vlan40
 interface Vlan50
  description USERS
  ip address 10.48.50.2 255.255.255.0
+ ip helper-address 10.48.10.9
+ ip helper-address 10.48.10.10
  standby version 2
  standby 50 ip 10.48.50.1
  standby 50 priority 150
