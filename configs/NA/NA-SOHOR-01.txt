@@ -21,7 +21,6 @@ vrf definition Mgmt-intf
 !
 enable secret 5 $1$71H9$2EOoHs28lI/M1vQ52doWV0
 !
-no aaa new-model
 !
 no ip domain lookup
 ip domain name sec2.local
@@ -190,5 +189,24 @@ wsma agent filesys
 !
 wsma agent notify
 !
+!
+aaa new-model
+!
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key enterprise
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+line vty 0 15
+ transport input ssh
+ login authentication default
+ authorization exec default
+ accounting exec default
 !
 end

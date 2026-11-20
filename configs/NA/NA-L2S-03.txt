@@ -12,7 +12,6 @@ boot-end-marker
 enable secret 5 $1$VSY2$3wMBZ0oNV31eQYJVUDff3/
 !
 username admin secret 5 $1$DcU8$37EyoPScVs8vyFzX9al/t0
-no aaa new-model
 system mtu routing 1500
 !
 !
@@ -59,29 +58,44 @@ interface FastEthernet0/2
  no shutdown
 !
 interface FastEthernet0/3
- switchport access vlan 10
+ switchport access vlan 50
+ switchport mode access
  no shutdown
 !
 interface FastEthernet0/4
- switchport access vlan 10
+ switchport access vlan 50
+ switchport mode access
  no shutdown
 !
 interface FastEthernet0/5
- switchport access vlan 10
+ switchport access vlan 50
+ switchport mode access
  no shutdown
 !
 interface FastEthernet0/6
+ switchport access vlan 50
+ switchport mode access
+ no shutdown
 !
 interface FastEthernet0/7
- switchport access vlan 10
+ switchport access vlan 50
  switchport mode access
  no shutdown
 !
 interface FastEthernet0/8
+ switchport access vlan 50
+ switchport mode access
+ no shutdown
 !
 interface FastEthernet0/9
+ switchport access vlan 50
+ switchport mode access
+ no shutdown
 !
 interface FastEthernet0/10
+ switchport access vlan 50
+ switchport mode access
+ no shutdown
 !
 interface FastEthernet0/11
 !
@@ -152,5 +166,24 @@ line vty 5 15
  password 7 121C0B0317191C16233821
  login local
  transport input ssh
+!
+aaa new-model
+!
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key enterprise
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+line vty 0 15
+ transport input ssh
+ login authentication default
+ authorization exec default
+ accounting exec default
 !
 end

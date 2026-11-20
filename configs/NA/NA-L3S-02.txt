@@ -20,7 +20,6 @@ vrf definition Mgmt-vrf
 !
 enable secret 5 $1$knKp$3m8jZCatlkq2VF5d9o0xz0
 !
-no aaa new-model
 switch 1 provision ws-c3650-24ps
 !
 !
@@ -410,5 +409,24 @@ line vty 5 15
 !
 !
 !
+!
+aaa new-model
+!
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key enterprise
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+line vty 0 15
+ transport input ssh
+ login authentication default
+ authorization exec default
+ accounting exec default
 !
 end

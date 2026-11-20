@@ -19,7 +19,16 @@ vrf definition Mgmt-vrf
 !
 enable secret 5 $1$567.$aNVvDxPK/zjqKhIgmq26/1
 !
-no aaa new-model
+!
+!
+!
+!
+!
+!
+!
+!
+!
+aaa session-id common
 switch 1 provision ws-c3650-24ps
 !
 !
@@ -227,7 +236,7 @@ interface GigabitEthernet1/0/5
  ip address 10.48.65.17 255.255.255.252
  no shutdown
 !
-interface GigabitEthernet1/0/6
+interface Gigab
  switchport access vlan 999
  shutdown
 !
@@ -438,6 +447,9 @@ ip http secure-server
 !
 !
 !
+!
+!
+!
 control-plane
  service-policy input system-cpp-policy
 !
@@ -447,19 +459,16 @@ line con 0
  exec-timeout 5 0
  password 7 00011D1201491B14063249
  logging synchronous
- login
  stopbits 1
 line aux 0
  stopbits 1
 line vty 0 4
  exec-timeout 5 0
  password 7 00011D1201491B14063249
- login local
  transport input ssh
 line vty 5 15
  exec-timeout 5 0
  password 7 00011D1201491B14063249
- login local
  transport input ssh
 !
 !
@@ -467,5 +476,24 @@ line vty 5 15
 !
 !
 !
+!
+aaa new-model
+!
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key enterprise
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+line vty 0 15
+ transport input ssh
+ login authentication default
+ authorization exec default
+ accounting exec default
 !
 end

@@ -19,7 +19,6 @@ vrf definition Mgmt-vrf
 !
 enable secret 5 $1$5JWI$kW.BYsAfAbKNHWvqMGWll.
 !
-no aaa new-model
 switch 1 provision ws-c3650-24ps
 !
 !
@@ -159,6 +158,15 @@ policy-map system-cpp-policy
 !
 !
 !
+!
+vlan 10
+ name NA-BRIDGE
+!
+vlan 11
+ name FIRST_VLAN
+!
+vlan 21
+ name SECOND_VLAN
 !
 vlan 99
  name MGMT
@@ -321,8 +329,13 @@ ip http secure-server
 !
 !
 !
+access-list 95 permit 10.48.10.20
 !
 !
+snmp-server community cnit450ro RO 95
+snmp-server location ISP-Pod
+snmp-server contact admin@sec2.internal
+snmp ifmib ifindex persist
 !
 control-plane
  service-policy input system-cpp-policy
@@ -349,10 +362,30 @@ line vty 5 15
  login local
  transport input ssh
 !
+ntp server 10.48.10.7
 !
 !
 !
 !
 !
+!
+aaa new-model
+!
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key enterprise
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+line vty 0 15
+ transport input ssh
+ login authentication default
+ authorization exec default
+ accounting exec default
 !
 end
