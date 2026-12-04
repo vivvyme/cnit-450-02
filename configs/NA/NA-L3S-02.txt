@@ -20,6 +20,22 @@ vrf definition Mgmt-vrf
 !
 enable secret 5 $1$knKp$3m8jZCatlkq2VF5d9o0xz0
 !
+aaa new-model
+!
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+!
+!
+!
+!
+!
+aaa session-id common
 switch 1 provision ws-c3650-24ps
 !
 !
@@ -167,6 +183,10 @@ vtp domain sec2.local
 vtp version 3
 vtp mode server
 vtp password enterprise
+!
+interface Loopback0
+ ip address 10.48.99.11 255.255.255.255
+ no shutdown
 !
 interface GigabitEthernet0/0
  vrf forwarding Mgmt-vrf
@@ -367,6 +387,7 @@ router eigrp NA
   network 10.48.65.4 0.0.0.3
   network 10.48.65.20 0.0.0.3
   network 10.48.70.0 0.0.0.255
+  network 10.48.99.0 0.0.0.255
   eigrp router-id 10.48.10.3
  exit-address-family
 !
@@ -377,7 +398,19 @@ ip http secure-server
 !
 !
 !
+ip radius source-interface Loopback0
+access-list 95 permit 10.48.10.20
 !
+!
+snmp-server community cnit450ro RO 95
+snmp-server location NA-Pod
+snmp-server contact admin@sec2.internal
+snmp ifmib ifindex persist
+!
+!
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key 7 104B070D0005021905172F
 !
 !
 control-plane
@@ -389,39 +422,24 @@ line con 0
  exec-timeout 5 0
  password 7 104B070D0005021905172F
  logging synchronous
- login
  stopbits 1
 line aux 0
  stopbits 1
 line vty 0 4
  exec-timeout 5 0
  password 7 14121C1F09163A392D3B36
- login local
  transport input ssh
 line vty 5 15
  exec-timeout 5 0
  password 7 14121C1F09163A392D3B36
- login local
  transport input ssh
 !
+ntp server 10.48.10.7
 !
 !
 !
 !
 !
-!
-aaa new-model
-!
-radius server ise.sec2
- address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
- key enterprise
-!
-aaa group server radius radius.sec2
- server name ise.sec2
-!
-aaa authentication login default local group radius.sec2
-aaa authorization exec default local group radius.sec2
-aaa accounting exec default start-stop group radius.sec2
 !
 line vty 0 15
  transport input ssh

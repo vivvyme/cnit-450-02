@@ -12,6 +12,22 @@ boot-end-marker
 enable secret 5 $1$VSY2$3wMBZ0oNV31eQYJVUDff3/
 !
 username admin secret 5 $1$DcU8$37EyoPScVs8vyFzX9al/t0
+aaa new-model
+!
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+!
+!
+!
+!
+!
+aaa session-id common
 system mtu routing 1500
 !
 !
@@ -42,6 +58,10 @@ vtp domain sec2.local
 vtp version 3
 vtp mode client
 vtp password enterprise
+!
+interface Loopback0
+ no ip address
+ no shutdown
 !
 interface Port-channel1
  switchport mode trunk
@@ -139,6 +159,10 @@ interface Vlan1
  no ip address
  shutdown
 !
+interface Vlan10
+ ip address 10.48.10.202 255.255.255.0
+ no shutdown
+!
 interface Vlan50
  no ip address
  ip helper-address 10.48.10.9
@@ -148,6 +172,13 @@ interface Vlan50
 ip http server
 ip http secure-server
 !
+ip radius source-interface Loopback0
+!
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key 7 130019060E1E143822372D
+!
+!
 !
 banner motd ^CAuthorized Access Only!!!^C
 !
@@ -155,30 +186,14 @@ line con 0
  exec-timeout 5 0
  password 7 070A2F584B1B09171E010E
  logging synchronous
- login
 line vty 0 4
  exec-timeout 5 0
  password 7 121C0B0317191C16233821
- login local
  transport input ssh
 line vty 5 15
  exec-timeout 5 0
  password 7 121C0B0317191C16233821
- login local
  transport input ssh
-!
-aaa new-model
-!
-radius server ise.sec2
- address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
- key enterprise
-!
-aaa group server radius radius.sec2
- server name ise.sec2
-!
-aaa authentication login default local group radius.sec2
-aaa authorization exec default local group radius.sec2
-aaa accounting exec default start-stop group radius.sec2
 !
 line vty 0 15
  transport input ssh

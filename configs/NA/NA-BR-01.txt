@@ -20,6 +20,22 @@ vrf definition Mgmt-intf
 !
 enable secret 5 $1$QTrH$pU0pZAY43teH4uyWIEGpt.
 !
+aaa new-model
+!
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+!
+!
+!
+!
+!
+aaa session-id common
 !
 no ip domain lookup
 ip domain name sec2.local
@@ -86,6 +102,10 @@ redundancy
 vtp domain VTP
 vtp mode server
 !
+interface Loopback0
+ ip address 10.48.99.6 255.255.255.255
+ no shutdown
+!
 interface Tunnel0
  description DMVPN hub 1
  ip address 10.48.66.1 255.255.255.240
@@ -117,11 +137,11 @@ interface GigabitEthernet0/0/2
 !
 interface Serial0/1/0
  no ip address
- shutdown
+ no shutdown
 !
 interface Serial0/1/1
  no ip address
- shutdown
+ no shutdown
 !
 interface GigabitEthernet0
  vrf forwarding Mgmt-intf
@@ -139,6 +159,7 @@ router eigrp NA
   exit-af-topology
   network 10.48.64.0 0.0.0.3
   network 10.48.65.0 0.0.0.3
+  network 10.48.99.6 0.0.0.0
  exit-address-family
 !
 ip forward-protocol nd
@@ -149,9 +170,21 @@ ip tftp source-interface GigabitEthernet0
 ip route 0.0.0.0 0.0.0.0 GigabitEthernet0/0/0
 !
 !
+ip radius source-interface Loopback0
+!
+access-list 95 permit 10.48.10.20
+!
+!
+snmp-server community cnit450ro RO 95
+snmp-server location NA-Pod
+snmp-server contact admin@sec2.internal
+snmp ifmib ifindex persist
 !
 !
 !
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key enterprise
 !
 !
 control-plane
@@ -162,7 +195,6 @@ line con 0
  exec-timeout 5 0
  password 7 00011D1201491B14063249
  logging synchronous
- login
  transport input none
  stopbits 1
 line aux 0
@@ -170,14 +202,13 @@ line aux 0
 line vty 0 4
  exec-timeout 5 0
  password 7 110C171112001B1E0D392E
- login local
  transport input ssh
 line vty 5 15
  exec-timeout 5 0
  password 7 110C171112001B1E0D392E
- login local
  transport input ssh
 !
+ntp server 10.48.10.7
 wsma agent exec
 !
 wsma agent config
@@ -186,19 +217,6 @@ wsma agent filesys
 !
 wsma agent notify
 !
-!
-aaa new-model
-!
-radius server ise.sec2
- address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
- key enterprise
-!
-aaa group server radius radius.sec2
- server name ise.sec2
-!
-aaa authentication login default local group radius.sec2
-aaa authorization exec default local group radius.sec2
-aaa accounting exec default start-stop group radius.sec2
 !
 line vty 0 15
  transport input ssh

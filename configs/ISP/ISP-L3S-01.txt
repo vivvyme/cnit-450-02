@@ -19,6 +19,22 @@ vrf definition Mgmt-vrf
 !
 enable secret 5 $1$dnR.$yRIQK8iQ3jMWO2Kt69DDj0
 !
+aaa new-model
+!
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+!
+!
+!
+!
+!
+aaa session-id common
 switch 1 provision ws-c3650-24ps
 !
 !
@@ -186,6 +202,10 @@ vlan 999
 vtp domain VTP
 vtp mode server
 !
+interface Loopback0
+ ip address 10.48.99.1 255.255.255.255
+ no shutdown
+!
 interface GigabitEthernet0/0
  vrf forwarding Mgmt-vrf
  no ip address
@@ -338,12 +358,6 @@ router eigrp 1
  network 10.0.0.0
  redistribute static
 !
-router bgp 64512
- bgp router-id 3.3.3.3
- bgp log-neighbor-changes
- network 10.48.64.0 mask 255.255.255.252
- neighbor 10.48.64.2 remote-as 65510
-!
 ip forward-protocol nd
 ip http server
 ip http authentication local
@@ -353,6 +367,7 @@ ip route 10.48.0.0 255.255.128.0 10.48.64.2
 !
 !
 !
+ip radius source-interface Loopback0
 access-list 95 permit 10.48.10.20
 !
 !
@@ -360,6 +375,12 @@ snmp-server community cnit450ro RO 95
 snmp-server location ISP-Pod
 snmp-server contact admin@sec2.internal
 snmp ifmib ifindex persist
+!
+!
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key 7 1517051801383B36212030
+!
 !
 control-plane
  service-policy input system-cpp-policy
@@ -369,7 +390,6 @@ line con 0
  exec-timeout 5 0
  password 7 02030A4F0E141F33455D0C
  logging synchronous
- login
  stopbits 1
 line aux 0
  stopbits 1
@@ -377,13 +397,11 @@ line vty 0 4
  exec-timeout 5 0
  password 7 02030A4F0E141F33455D0C
  logging synchronous
- login local
  transport input ssh
 line vty 5 15
  exec-timeout 5 0
  password 7 02030A4F0E141F33455D0C
  logging synchronous
- login local
  transport input ssh
 !
 ntp server 10.48.10.7
@@ -392,19 +410,6 @@ ntp server 10.48.10.7
 !
 !
 !
-!
-aaa new-model
-!
-radius server ise.sec2
- address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
- key enterprise
-!
-aaa group server radius radius.sec2
- server name ise.sec2
-!
-aaa authentication login default local group radius.sec2
-aaa authorization exec default local group radius.sec2
-aaa accounting exec default start-stop group radius.sec2
 !
 line vty 0 15
  transport input ssh

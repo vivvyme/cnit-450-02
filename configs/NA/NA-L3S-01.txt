@@ -19,9 +19,15 @@ vrf definition Mgmt-vrf
 !
 enable secret 5 $1$567.$aNVvDxPK/zjqKhIgmq26/1
 !
+aaa new-model
 !
 !
+aaa group server radius radius.sec2
+ server name ise.sec2
 !
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
 !
 !
 !
@@ -207,6 +213,10 @@ vtp mode server
 vtp password enterprise
 vtp primary vlan
 !
+interface Loopback0
+ ip address 10.48.99.10 255.255.255.255
+ no shutdown
+!
 interface GigabitEthernet0/0
  vrf forwarding Mgmt-vrf
  no ip address
@@ -236,9 +246,7 @@ interface GigabitEthernet1/0/5
  ip address 10.48.65.17 255.255.255.252
  no shutdown
 !
-interface Gigab
- switchport access vlan 999
- shutdown
+interface GigabitEthernet1/0/6
 !
 interface GigabitEthernet1/0/7
  switchport access vlan 999
@@ -432,6 +440,8 @@ router eigrp NA
   network 10.48.65.16 0.0.0.3
   network 10.48.65.20 0.0.0.3
   network 10.48.70.0 0.0.0.255
+  network 10.48.99.0 0.0.0.255
+  network 10.48.99.10 0.0.0.0
   eigrp router-id 10.48.10.2
  exit-address-family
 !
@@ -444,10 +454,19 @@ ip http secure-server
 !
 !
 !
+ip radius source-interface Loopback0
+access-list 95 permit 10.48.10.20
 !
 !
+snmp-server community cnit450ro RO 95
+snmp-server location NA-Pod
+snmp-server contact admin@sec2.internal
+snmp ifmib ifindex persist
 !
 !
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key 7 104B070D0005021905172F
 !
 !
 control-plane
@@ -471,24 +490,12 @@ line vty 5 15
  password 7 00011D1201491B14063249
  transport input ssh
 !
+ntp server 10.48.10.7
 !
 !
 !
 !
 !
-!
-aaa new-model
-!
-radius server ise.sec2
- address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
- key enterprise
-!
-aaa group server radius radius.sec2
- server name ise.sec2
-!
-aaa authentication login default local group radius.sec2
-aaa authorization exec default local group radius.sec2
-aaa accounting exec default start-stop group radius.sec2
 !
 line vty 0 15
  transport input ssh

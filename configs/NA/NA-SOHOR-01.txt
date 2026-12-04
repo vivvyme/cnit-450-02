@@ -21,6 +21,22 @@ vrf definition Mgmt-intf
 !
 enable secret 5 $1$71H9$2EOoHs28lI/M1vQ52doWV0
 !
+aaa new-model
+!
+!
+aaa group server radius radius.sec2
+ server name ise.sec2
+!
+aaa authentication login default local group radius.sec2
+aaa authorization exec default local group radius.sec2
+aaa accounting exec default start-stop group radius.sec2
+!
+!
+!
+!
+!
+!
+aaa session-id common
 !
 no ip domain lookup
 ip domain name sec2.local
@@ -99,6 +115,10 @@ crypto ipsec profile NA-SOHO-IPSEC
 vtp domain VTP
 vtp mode server
 !
+interface Loopback0
+ ip address 10.48.99.9 255.255.255.255
+ no shutdown
+!
 interface Tunnel10
  ip address 172.20.1.2 255.255.255.252
  tunnel source Serial0/1/0
@@ -144,6 +164,7 @@ router eigrp NA
   exit-af-topology
   network 10.48.65.8 0.0.0.3
   network 10.48.65.12 0.0.0.3
+  network 10.48.99.9 0.0.0.0
   network 172.20.1.0 0.0.0.3
  exit-address-family
 !
@@ -153,9 +174,21 @@ ip http secure-server
 ip tftp source-interface GigabitEthernet0
 !
 !
+ip radius source-interface Loopback0
+!
+access-list 95 permit 10.48.10.20
+!
+!
+snmp-server community cnit450ro RO 95
+snmp-server location NA-Pod
+snmp-server contact admin@sec2.internal
+snmp ifmib ifindex persist
 !
 !
 !
+radius server ise.sec2
+ address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
+ key 7 121C0B0317191C16233821
 !
 !
 control-plane
@@ -165,7 +198,6 @@ line con 0
  exec-timeout 5 0
  password 7 121C0B0317191C16233821
  logging synchronous
- login
  transport input none
  stopbits 1
 line aux 0
@@ -173,14 +205,13 @@ line aux 0
 line vty 0 4
  exec-timeout 5 0
  password 7 121C0B0317191C16233821
- login local
  transport input ssh
 line vty 5 15
  exec-timeout 5 0
  password 7 121C0B0317191C16233821
- login local
  transport input ssh
 !
+ntp server 10.48.10.7
 wsma agent exec
 !
 wsma agent config
@@ -189,19 +220,6 @@ wsma agent filesys
 !
 wsma agent notify
 !
-!
-aaa new-model
-!
-radius server ise.sec2
- address ipv4 10.48.10.12 auth-port 1812 acct-port 1813
- key enterprise
-!
-aaa group server radius radius.sec2
- server name ise.sec2
-!
-aaa authentication login default local group radius.sec2
-aaa authorization exec default local group radius.sec2
-aaa accounting exec default start-stop group radius.sec2
 !
 line vty 0 15
  transport input ssh
